@@ -1,13 +1,20 @@
 
 import type { LayoutName } from '../three/PeriodicTableScene';
 
-const LAYOUTS: { id: LayoutName; label: string }[] = [
-  { id: 'table', label: 'TABLE' },
-  { id: 'sphere', label: 'SPHERE' },
-  { id: 'helix', label: 'HELIX' },
-  { id: 'grid', label: 'GRID' },
-];
+const LAYOUTS: Record<LayoutName, string> = {
+  table: 'Table',
+  sphere: 'Sphere',
+  helix: 'Helix',
+  grid: 'Grid',
+  pyramid: 'Pyramid',
+};
 
+const LAYOUT_OPTIONS = Object.entries(LAYOUTS).map(
+  ([id, label]) => ({
+    id: id as LayoutName,
+    label,
+  })
+);
 interface ControlsProps {
   active: LayoutName;
   onChange: (layout: LayoutName) => void;
@@ -16,7 +23,7 @@ interface ControlsProps {
 export function Controls({ active, onChange }: ControlsProps) {
   return (
     <div className="controls">
-      {LAYOUTS.map(({ id, label }) => (
+      {LAYOUT_OPTIONS.map(({ id, label }) => (
         <button
           key={id}
           type="button"

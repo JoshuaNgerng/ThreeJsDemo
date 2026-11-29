@@ -8,9 +8,10 @@ import { createTableLayout } from './layouts/TableLayout';
 import { createSphereLayout } from './layouts/SphereLayout';
 import { createHelixLayout } from './layouts/HelixLayout';
 import { createGridLayout } from './layouts/GridLayout';
+import { createTetrahedronLayout } from './layouts/TetrahedronUniformLayout';
 import type { ElementData } from '../types/elements';
 
-export type LayoutName = 'table' | 'sphere' | 'helix' | 'grid';
+export type LayoutName = 'table' | 'sphere' | 'helix' | 'grid' | 'pyramid';
 
 export class PeriodicTableScene {
   private container: HTMLElement;
@@ -45,7 +46,8 @@ export class PeriodicTableScene {
       table: [],
       sphere: [],
       helix: [],
-      grid: []
+      grid: [],
+      pyramid: []
     }
   }
 
@@ -62,6 +64,7 @@ export class PeriodicTableScene {
       sphere: createSphereLayout(count),
       helix: createHelixLayout(count),
       grid: createGridLayout(count),
+      pyramid: createTetrahedronLayout(count)
     };
     this.animate();
     this.transform('table');
