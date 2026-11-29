@@ -8,7 +8,7 @@ import { createTableLayout } from './layouts/TableLayout';
 import { createSphereLayout } from './layouts/SphereLayout';
 import { createHelixLayout } from './layouts/HelixLayout';
 import { createGridLayout } from './layouts/GridLayout';
-import { createTetrahedronLayout } from './layouts/TetrahedronUniformLayout';
+import { createTetrahedronLayout } from './layouts/TetrahedronLayout';
 import type { ElementData } from '../types/elements';
 
 export type LayoutName = 'table' | 'sphere' | 'helix' | 'grid' | 'pyramid';

@@ -39,7 +39,7 @@ describe('PeriodicTable', () => {
     const user = userEvent.setup();
     render(<PeriodicTable />);
 
-    for (const [label, id] of [['HELIX', 'helix'], ['GRID', 'grid'], ['TABLE', 'table']] as const) {
+    for (const [label, id] of [['HELIX', 'helix'], ['GRID', 'grid'], ['TABLE', 'table'], ['PYRAMID', 'pyramid']] as const) {
       await user.click(screen.getByRole('button', { name: label }));
       expect(setLayout).toHaveBeenLastCalledWith(id);
     }

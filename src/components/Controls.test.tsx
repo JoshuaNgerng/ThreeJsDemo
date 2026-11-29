@@ -12,6 +12,7 @@ describe('Controls', () => {
       'SPHERE',
       'HELIX',
       'GRID',
+      'PYRAMID'
     ]);
   });
 
@@ -22,6 +23,7 @@ describe('Controls', () => {
     expect(screen.getByRole('button', { name: 'TABLE' })).not.toHaveClass('active');
     expect(screen.getByRole('button', { name: 'SPHERE' })).not.toHaveClass('active');
     expect(screen.getByRole('button', { name: 'GRID' })).not.toHaveClass('active');
+    expect(screen.getByRole('button', { name: 'PYRAMID' })).not.toHaveClass('active');
   });
 
   it('calls onChange with the clicked layout id', async () => {

@@ -295,7 +295,77 @@ Why not 1000? At 1000 the sphere's silhouette spans 19.5 degrees from the centre
 
 ---
 
-## 7. Adding a layout
+## 7. Tetrahedron (pyramid)
+
+File: `TetrahedronLayout.ts`. Cards sit on the four triangular faces of a regular tetrahedron, facing outward and upright. Every card has the same gap to its neighbours, including across the pyramid's edges, and no two cards overlap or cross an edge.
+
+### The shape
+
+The four vertices are `(1, 1, 1)`, `(-1, -1, 1)`, `(-1, 1, -1)`, `(1, -1, -1)` scaled by `radius`. They are four corners of a cube, so the pyramid fits inside a cube of side `2 * radius`, and every edge is `2 * sqrt(2) * radius` long. The four face normals are `(-1, 1, 1)`, `(1, -1, 1)`, `(1, 1, -1)`, `(-1, -1, -1)` (each divided by `sqrt(3)`).
+
+Cards are shared across faces as evenly as possible: `floor(count / 4)` each, and the first `count % 4` faces get one extra (118 cards -> 30, 30, 29, 29).
+
+### The idea: lay the cards out in the card's own axes
+
+Every card is oriented the same way as in the sphere and helix layouts: it faces outward and its "up" is world up projected onto the face. So on each face the card's axes are fixed:
+
+```
+right = worldUp x normal        (the card's width direction)
+up    = normal x right          (the card's height direction)
+```
+
+The earlier attempts placed cards using barycentric coordinates along the triangle's edges, which run diagonally in these axes. Rectangles in diagonal rows can overlap or leave uneven gaps. Here the grid is built **in the card's axes**, so every card is parallel to its neighbours and the gaps are exact.
+
+In these axes every face of this tetrahedron turns out to be an upright equilateral triangle with one horizontal edge. Two faces point up (flat edge at the bottom) and two point down (flat edge at the top). So one canonical "point up" triangle is solved once, and the "point down" faces use the same points mirrored vertically.
+
+### Steps
+
+1. **Canonical triangle.** Side `L = 2 * sqrt(2) * radius`, height `H = L * sqrt(3) / 2`, centroid at the origin, flat edge at the bottom.
+2. **Keep the whole card inside.** For each edge, the card centre must be at least `margin + reach` from the edge line. `reach` is how far the 120 x 160 rectangle sticks out toward that edge (`60 * |nx| + 80 * |ny|` for an edge with inward normal `(nx, ny)`). This is exact for a rectangle, so no card corner crosses an edge.
+3. **Brick lattice.** Rows are `160 + gap` apart. Within a row, cards are `120 + gap` apart. Every other row shifts by half a pitch. The first row sits on the flat edge, and each row is symmetric about `x = 0`. A candidate point is kept if it passes the three edge rules.
+4. **Edge margin from the gap.** Two cards on faces that meet at the dihedral angle `acos(1/3)` (about 70.5 degrees), each `margin` from the shared edge, are `2 * margin * sin(angle / 2)` apart. Setting that equal to `gap` gives `margin = gap / 1.155`, so the spacing across an edge matches the spacing on a face.
+5. **Pick the gap.** Try `gap` from `MAX_GAP` (120) down to `MIN_GAP` (20) and take the first (largest) gap whose lattice has room for `ceil(count / 4)` cards. The gap is a result, not a setting: it adapts to the card count.
+6. **Trim.** If the lattice has more spots than needed, keep the ones closest to the face centre. The leftovers are corner spots, so the shape stays compact.
+7. **Grow if needed.** If even `MIN_GAP` does not fit, the radius grows by 5% until it does. So any card count works with no overlaps.
+8. **Place.** Reading order on each face (top to bottom, then left to right). Position = `centre + right * x + up * y`. The rotation is built from the same three axes: `makeBasis(right, up, normal)`.
+
+### Numbers (200 cards)
+
+| Item | Value |
+|---|---|
+| `MIN_RADIUS` | 800 (edge length 2263) |
+| Cards per face | 50 |
+| Gap chosen | 45 on a face, and 45 across an edge |
+| Smallest pyramid that fits 200 cards at the minimum gap | radius of about 690 |
+
+Make `MIN_RADIUS` larger for more space between cards (radius 900 gives a gap of 68, radius 1000 gives 89). Cards also look smaller on screen then, because the camera moves back to fit the pyramid.
+
+### Why it replaces the earlier attempts
+
+| Version | Problem |
+|---|---|
+| Triangular-number rows | rows run diagonally in the card's axes; row spacing varies (nearest-neighbour gaps from 26 to 95); 50 is not a triangular number, so the last row is half full and lopsided; edge margin is a fraction of the face, not tied to the gap |
+| Poisson-disk sampling | random rejection sampling cannot pack 50 cards per face, so it returned only about 135 of 200 cards and a different number each run (`transform()` then reads missing targets) |
+| Golden-ratio sampling | evenly distributed in density, but with no minimum distance, so 23 pairs of cards overlapped |
+
+### Checks
+
+`TetrahedronLayout.test.ts` covers: exactly `count` targets for many counts, no randomness, even split across faces, every card on the pyramid surface, outward and upright, one uniform gap, no overlaps on a face, no intersections across edges, and growth when cards do not fit.
+
+### Adding it to the app
+
+1. `PeriodicTableScene.ts`: import `createTetrahedronLayout`, add `'tetrahedron'` to `LayoutName`, and add `tetrahedron: ...` to both `targets` objects (the empty one in the constructor and the one built in `init`).
+2. `Controls.tsx`: add `{ id: 'tetrahedron', label: 'PYRAMID' }` to `LAYOUTS`.
+3. `layouts.test.ts`: add `['tetrahedron', createTetrahedronLayout]` to the list of layouts in the "every layout" block.
+
+### Limits
+
+- The lattice assumes the faces have a horizontal edge in card space (true for these four vertices). If you rotate the tetrahedron, the code throws a clear error instead of producing a bad layout.
+- From a single viewpoint you see two or three faces. The cards on the back faces are seen from behind, like the far side of the sphere.
+
+---
+
+## 8. Adding a layout
 
 1. Create `MyLayout.ts` exporting `createMyLayout(count): THREE.Object3D[]` that returns exactly `count` objects.
 2. In `PeriodicTableScene.ts`, add the name to `LayoutName`, add it to the `targets` object (both the empty initial value and the one built in `init`).
@@ -325,7 +395,7 @@ export function createRingLayout(count: number): THREE.Object3D[] {
 
 ---
 
-## 8. Gotchas
+## 9. Gotchas
 
 - **Layouts must return `count` objects.** `transform()` reads `targets[i]` for every card, so a shorter list throws on `target.position`.
 - **Rotation is tweened per axis.** The tween interpolates `rotation.x/y/z` independently, not as a true rotation blend, so mid-flight orientation can look odd. The final orientation is always correct.
