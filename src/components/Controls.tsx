@@ -1,12 +1,4 @@
-
-import type { LayoutName } from '../three/PeriodicTableScene';
-
-const LAYOUTS: { id: LayoutName; label: string }[] = [
-  { id: 'table', label: 'TABLE' },
-  { id: 'sphere', label: 'SPHERE' },
-  { id: 'helix', label: 'HELIX' },
-  { id: 'grid', label: 'GRID' },
-];
+import { LAYOUT_NAMES, layoutLabel, type LayoutName } from '../three/layoutNames';
 
 interface ControlsProps {
   active: LayoutName;
@@ -16,14 +8,14 @@ interface ControlsProps {
 export function Controls({ active, onChange }: ControlsProps) {
   return (
     <div className="controls">
-      {LAYOUTS.map(({ id, label }) => (
+      {LAYOUT_NAMES.map((name) => (
         <button
-          key={id}
+          key={name}
           type="button"
-          className={id === active ? 'active' : ''}
-          onClick={() => onChange(id)}
+          className={name === active ? 'active' : ''}
+          onClick={() => onChange(name)}
         >
-          {label}
+          {layoutLabel(name)}
         </button>
       ))}
     </div>
