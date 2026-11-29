@@ -10,8 +10,8 @@ import { createHelixLayout } from './layouts/HelixLayout';
 import { createGridLayout } from './layouts/GridLayout';
 import { createTetrahedronLayout } from './layouts/TetrahedronLayout';
 import type { ElementData } from '../types/elements';
-
-export type LayoutName = 'table' | 'sphere' | 'helix' | 'grid' | 'pyramid';
+import type { LayoutName } from '../three/layoutNames';
+export type { LayoutName } from '../three/layoutNames';
 
 export class PeriodicTableScene {
   private container: HTMLElement;

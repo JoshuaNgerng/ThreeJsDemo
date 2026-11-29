@@ -28,3 +28,6 @@ dist-ssr
 
 # temp data files
 *csv
+
+# ignore scripts
+zip_current_commit.sh
